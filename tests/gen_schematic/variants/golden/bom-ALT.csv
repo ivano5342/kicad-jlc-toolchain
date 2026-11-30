@@ -1,0 +1,8 @@
+"Reference","Value","Footprint","LCSC","DNP","QUANTITY"
+"C1,C2","1uF","testlib:C0402","C52923","","2"
+"D1","RED","testlib:LED-SMD_L1.6-W0.8-R-RD","C2286","","1"
+"J1","USB-C 6P","testlib:TYPE-C-SMD_TYPE-C-6P_1","C456012","","1"
+"R1,R2","5.1k","testlib:R0402","C25905","","2"
+"R3","1k","testlib:R0402","C11702","","1"
+"R4,R5","10k","testlib:R0402","C25744","","2"
+"U1","XC6206P332MR-G","testlib:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR","C5446","","1"

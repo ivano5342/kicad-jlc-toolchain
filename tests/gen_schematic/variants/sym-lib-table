@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "testlib")(type "KiCad")(uri "${KIPRJMOD}/../../lib/testlib.kicad_sym")(options "")(descr "Toolchain test library"))
+)

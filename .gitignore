@@ -1,0 +1,11 @@
+__pycache__/
+# test output
+tests/router/build/
+tests/gen_schematic/*/build/
+tests/gen_schematic/*/*.kicad_sch
+tests/gen_schematic/*/*.kicad_pcb
+tests/gen_schematic/*/*.kicad_pro
+tests/gen_schematic/*/*.kicad_prl
+tests/build/
+*-backups/
+fp-info-cache

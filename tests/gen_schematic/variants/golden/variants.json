@@ -1,0 +1,10 @@
+[
+ {
+  "description": "no status LED",
+  "name": "LITE"
+ },
+ {
+  "description": "10k I2C pull-ups; J2 fitted by hand",
+  "name": "ALT"
+ }
+]

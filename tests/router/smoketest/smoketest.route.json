@@ -1,0 +1,5 @@
+{"clearance": 0.20, "edge_clearance": 0.40, "widths": {"VBUS": 0.40},
+ "via": {"diameter": 0.45, "drill": 0.25},
+ "planes": {"GND": "In1.Cu", "+3V3": "In2.Cu"},
+ "order": ["/CC1", "/CC2", "VBUS"],
+ "soft_keepouts": [{"refs": "^J", "cost": 4}]}

@@ -1,0 +1,8 @@
+"Reference","Value","Footprint","LCSC","DNP","QUANTITY"
+"C101,C102,C201,C202","1uF","testlib:C0402","C52923","","4"
+"J1","USB-C 6P","testlib:TYPE-C-SMD_TYPE-C-6P_1","C456012","","1"
+"R1,R2","5.1k","testlib:R0402","C25905","","2"
+"R3,R101,R201","1k","testlib:R0402","C11702","","3"
+"R311,R312","4.7k","testlib:R0402","C25900","","2"
+"U101,U201","XC6206P332MR-G","testlib:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR","C5446","","2"
+"U301","LM2904","Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","C18229","","1"

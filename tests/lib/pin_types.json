@@ -1,0 +1,8 @@
+{
+ "XC6206P332MR": {
+  "_source": "Torex XC6206 datasheet (C5446) p2, Pin Assignment table, SOT-23: 1 VSS, 2 VOUT, 3 VIN (checked 2026-11-11)",
+  "1": "power_in",
+  "2": "power_out",
+  "3": "power_in"
+ }
+}

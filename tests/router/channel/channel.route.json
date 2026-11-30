@@ -1,0 +1,4 @@
+{
+ "signal_layers": ["F.Cu"],
+ "order": ["/A", "/B"]
+}

@@ -1,0 +1,3 @@
+{"signal_layers": ["F.Cu", "B.Cu"],
+ "pours": {"GND": ["F.Cu", "B.Cu"]},
+ "stitch": {"GND": 3.0}}

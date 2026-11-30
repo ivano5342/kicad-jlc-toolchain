@@ -1,0 +1,5 @@
+{
+ "planes": {"GND": "In1.Cu", "+3V3": "In2.Cu"},
+ "order": ["/E"],
+ "soft_keepouts": [{"refs": "^J", "cost": 4}]
+}

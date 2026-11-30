@@ -1,0 +1,5 @@
+build123d==0.13.0
+easyeda2kicad==1.0.1
+kicad-python==0.8.0
+numpy==2.5.4
+requests==2.34.2
