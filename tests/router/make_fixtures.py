@@ -3,8 +3,9 @@
     "C:/Program Files/KiCad/10.0/bin/python.exe" tests/router/make_fixtures.py [out_dir]
 
 The boards have nets but no schematic: footprints come from KiCad's stock library and
-the nets are assigned to pads directly. UUIDs are seeded, so the output is the same
-every run. Each fixture's router config is tests/router/<name>/<name>.route.json
+the nets are assigned to pads directly. UUIDs are seeded per fixture and reference, so
+the output is the same every run, whatever else the stock libraries hold and whatever
+order the fixtures are built in. Each fixture's router config is tests/router/<name>/<name>.route.json
 (committed); the boards are generated and gitignored.
 
   crossing  4 layers, 30 x 20 mm. Two columns of eight 0603 resistors; net Sk joins
@@ -60,6 +61,7 @@ def P(x, y):
 
 class Fixture:
     def __init__(self, out, name, layers=4):
+        self.name = name
         pcbnew.KIID.SeedGenerator(zlib.crc32(f"fixture:{name}".encode()))
         os.makedirs(os.path.join(out, name), exist_ok=True)
         self.path = os.path.join(out, name, name + ".kicad_pcb")
@@ -68,6 +70,9 @@ class Fixture:
                 os.remove(self.path[:-10] + ext)
         self.board = pcbnew.NewBoard(self.path)
         self.board.SetCopperLayerCount(layers)
+        # Again: NewBoard draws a different number of UUIDs when an earlier fixture
+        # already made a board in this process, which shifted this fixture's outline.
+        pcbnew.KIID.SeedGenerator(zlib.crc32(f"fixture:{self.name}:board".encode()))
         self.nets = {}
 
     def net(self, name):
@@ -100,6 +105,15 @@ class Fixture:
         fp = pcbnew.FootprintLoad(os.path.join(STOCK, lib + ".pretty"), name)
         if fp is None:
             sys.exit(f"error: footprint {lib}:{name} not found")
+        # The first load from a library parses every footprint in its folder, each
+        # taking UUIDs from the generator, so the loaded copy's UUIDs depended on what
+        # else the stock library held (a KiCad update reshuffled them) and on which
+        # libraries earlier fixtures had loaded. KiCad saves footprints sorted by UUID
+        # and the router reads them in that order, so routes moved with them. Re-seed
+        # per fixture and reference and duplicate (fresh UUIDs for the footprint and
+        # its children): they now depend on fixture and ref only.
+        pcbnew.KIID.SeedGenerator(zlib.crc32(f"fixture:{self.name}:{ref}".encode()))
+        fp = fp.Duplicate(False).Cast()
         fp.SetReference(ref)
         fp.SetPosition(P(x, y))
         fp.SetOrientationDegrees(rot)
