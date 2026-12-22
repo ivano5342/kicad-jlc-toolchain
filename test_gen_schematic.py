@@ -15,7 +15,9 @@ design.py and the lib tables for tests/lib/testlib. For each one this:
      compares each with golden/bom-<variant>.csv, and checks that no two variants
      give the same BOM. A variant that changes nothing is a design error;
   5. with --board: builds a board with sync_pcb.py and requires KiCad's DRC to find
-     no violation and no schematic-parity issue (unrouted connections are ignored).
+     no violation and no schematic-parity issue (unrouted connections are ignored),
+     and requires the same build against a library holding extra, unused footprints
+     to give a byte-identical board.
 
 Generated files in the fixture folder are gitignored; golden/ is committed.
 Re-run with --update only after reading the diff and agreeing with it.
@@ -131,25 +133,71 @@ def check(fx, update, board=False):
     return failures
 
 
-def check_board(fx, name):
-    """sync_pcb.py builds a fresh board from the fixture; KiCad's DRC schematic-parity
-    check must then find every footprint, path, value and pad net in place. Nothing is
-    placed or routed, so unconnected items are expected and ignored."""
-    pcb = os.path.join(fx, name + ".kicad_pcb")
+def sync_fresh(pcb):
     if os.path.exists(pcb):
         os.remove(pcb)
     res = run([KPY, os.path.join(TOOL, "sync_pcb.py"), pcb, "--size", "100x80", "--layers", "4"])
-    if res.returncode != 0:
-        return [f"sync_pcb failed:\n{res.stdout}{res.stderr}"]
+    return None if res.returncode == 0 else f"sync_pcb failed:\n{res.stdout}{res.stderr}"
+
+
+def lib_copy_with_extras(fx, name):
+    """Copy the fixture's schematic and project into build/libcheck/, with its own copy
+    of testlib.pretty that also holds two footprints the design does not use (one
+    sorting before every real one, one after). Returns the board path there."""
+    alt = os.path.join(fx, "build", "libcheck")
+    shutil.rmtree(alt, ignore_errors=True)
+    os.makedirs(alt)
+    for p in glob.glob(os.path.join(fx, name + "*.kicad_sch")) + [os.path.join(fx, name + ".kicad_pro")]:
+        shutil.copy(p, alt)
+    testlib = os.path.join(TOOL, "tests", "lib")
+    lib = os.path.join(alt, "testlib.pretty")
+    shutil.copytree(os.path.join(testlib, "testlib.pretty"), lib)
+    src = read(os.path.join(lib, "R0402.kicad_mod"))
+    for extra in ("000_UNUSED", "ZZZ_UNUSED"):
+        with open(os.path.join(lib, extra + ".kicad_mod"), "w", encoding="utf-8", newline="") as f:
+            f.write(src.replace('(footprint "R0402"', f'(footprint "{extra}"', 1))
+    # The fixture's own lib tables (stock libraries included), with its
+    # ${KIPRJMOD}/../../lib/ paths pointed at the same files from here, except
+    # testlib.pretty, which becomes the extended copy.
+    shared = "${KIPRJMOD}/../../lib/"
+    for table in ("sym-lib-table", "fp-lib-table"):
+        text = read(os.path.join(fx, table)).replace(shared + "testlib.pretty", "${KIPRJMOD}/testlib.pretty")
+        with open(os.path.join(alt, table), "w", encoding="utf-8", newline="") as f:
+            f.write(text.replace(shared, testlib.replace("\\", "/") + "/"))
+    return os.path.join(alt, name + ".kicad_pcb")
+
+
+def check_board(fx, name):
+    """sync_pcb.py builds a fresh board from the fixture; KiCad's DRC schematic-parity
+    check must then find every footprint, path, value and pad net in place. Nothing is
+    placed or routed, so unconnected items are expected and ignored.
+
+    The same board built against a footprint library that also holds unused parts
+    must be byte-identical: UUIDs (and so footprint order, and so routing) may depend
+    only on the design, never on what else is in lib/."""
+    pcb = os.path.join(fx, name + ".kicad_pcb")
+    alt_pcb = lib_copy_with_extras(fx, name)     # before the sync, which rewrites the .kicad_pro
+    err = sync_fresh(pcb) or sync_fresh(alt_pcb)
+    if err:
+        return [err]
+    failures = []
+    got, want = read(alt_pcb), read(pcb)
+    if got != want:
+        diff = list(difflib.unified_diff(want.splitlines(), got.splitlines(), "fixture lib", "lib + unused parts",
+                                         lineterm="", n=1))
+        failures.append(f"board depends on unused library footprints ({len(diff)} diff lines):\n    "
+                        + "\n    ".join(diff[:20]))
     out = os.path.join(fx, "build", "drc.json")
     run([kicad_cli(), "pcb", "drc", "--schematic-parity", "--format", "json", "--severity-all", "-o", out, pcb])
     if not os.path.exists(out):
-        return ["board DRC did not run"]
+        return failures + ["board DRC did not run"]
     with open(out, encoding="utf-8") as f:
         drc = json.load(f)
     items = [f"[{v['severity']}] {v['type']}: {v['description']}"
              for v in drc.get("violations", []) + drc.get("schematic_parity", [])]
-    return ["board from sync_pcb.py not clean:\n    " + "\n    ".join(items[:20])] if items else []
+    if items:
+        failures.append("board from sync_pcb.py not clean:\n    " + "\n    ".join(items[:20]))
+    return failures
 
 
 def main():

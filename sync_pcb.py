@@ -43,12 +43,14 @@ STOCK_FOOTPRINTS = r"C:\Program Files\KiCad\10.0\share\kicad\footprints"
 MM = pcbnew.FromMM
 
 
-def seed_uuids(tool, pcb):
+def seed_uuids(tool, pcb, key=None):
     """Make the UUIDs this process creates repeatable. Each tool that adds items to a
-    board in its own process passes its own name, so the sequences never overlap.
+    board in its own process passes its own name, so the sequences never overlap;
+    key (a reference, say) starts a separate sequence for one item.
     Use only on a board this run created (or for items on a board rebuilt from
     nothing every time), never to add items to a board that is edited by hand."""
-    pcbnew.KIID.SeedGenerator(zlib.crc32(f"{tool}:{os.path.basename(pcb)}".encode()))
+    tag = f"{tool}:{os.path.basename(pcb)}" + (f":{key}" if key is not None else "")
+    pcbnew.KIID.SeedGenerator(zlib.crc32(tag.encode()))
 
 
 def footprint_libs(project_dir):
@@ -235,6 +237,15 @@ def _sync(pcb, size, layers):
             fp = pcbnew.FootprintLoad(libs[lib], fpname)
             if fp is None:
                 sys.exit(f"error: {ref}: footprint {c['footprint']} not found")
+            if created:
+                # The first load from a library parses every footprint in its folder,
+                # each taking UUIDs from the generator, so the loaded copy's UUIDs
+                # depended on what else the library held: adding a part to lib/ then
+                # reordered every board's footprints (saved sorted by UUID) and so its
+                # routing. Re-seed per reference and duplicate (fresh UUIDs for the
+                # footprint and all its children): they now depend on board and ref only.
+                seed_uuids("sync_pcb", pcb, ref)
+                fp = fp.Duplicate(False).Cast()
             fp.SetFPID(pcbnew.LIB_ID(lib, fpname))
             fp.SetPath(pcbnew.KIID_PATH(c["path"]))
             # Park in a row below the board, each part clear of the last: spacing by
