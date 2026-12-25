@@ -51,7 +51,7 @@ DEFAULT_NETCLASS = {
     "Clearance": 0.15,
     "TrackWidth": 0.20,
     "ViaDiameter": 0.45,
-    "ViaDrill": 0.25,
+    "ViaDrill": 0.30,
 }
 
 # JLC04161H-7628, 1.6 mm (README.md "Fab constraints").

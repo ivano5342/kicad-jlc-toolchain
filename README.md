@@ -113,7 +113,7 @@ are JLC's minimums; the default netclass is deliberately looser.
 |---|---|---|---|
 | Stackup | JLC04161H-7628, 1.6 mm: 35 µm · 0.2104 7628 PP (Dk 4.4) · 15 µm · 1.065 core (Dk 4.6) · 15 µm · 0.2104 PP · 35 µm | 1.6 mm FR-4: 35 µm · 1.51 core (Dk 4.5, nominal) · 35 µm | |
 | Trace / space | 0.09 / 0.09 mm | 0.10 / 0.10 mm | 0.20 / 0.15 mm |
-| Via (drill / pad) | 0.15 / 0.25 mm | 0.15 / 0.25 mm | 0.25 / 0.45 mm |
+| Via (drill / pad) | 0.15 / 0.25 mm | 0.15 / 0.25 mm | 0.30 / 0.45 mm |
 | PTH annular ring | 0.15 min, 0.20 rec. | 0.18 min, 0.25 rec. | |
 | Hole to hole | via 0.20, pad 0.45 mm | same | |
 | Copper to edge | 0.20 mm (set 0.30) | same | |

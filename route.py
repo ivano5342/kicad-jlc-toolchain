@@ -346,7 +346,12 @@ class Router:
         self.inside, self.edge_d = inside, edge_d
 
         self.items, self.pads, self.nets = [], {}, set()
-        self.footprint_zones = [z for fp in board.GetFootprints() for z in fp.Zones()]
+        # Reference order, not board order: KiCad saves footprints sorted by UUID, and
+        # sync_pcb.py gives a new part a random one, so board order would make the route
+        # depend on it. Position only settles repeated or empty references.
+        self.footprints = sorted(board.GetFootprints(),
+                                 key=lambda fp: (fp.GetReference(), fp.GetPosition().x, fp.GetPosition().y))
+        self.footprint_zones = [z for fp in self.footprints for z in fp.Zones()]
         self.load_copper()
         self.load_pours()
         self.load_keepouts()
@@ -395,7 +400,7 @@ class Router:
     # ---- loading ------------------------------------------------------------------
     def load_copper(self):
         err = MM(0.005)
-        for fp in self.board.GetFootprints():
+        for fp in self.footprints:
             for pad in fp.Pads():
                 net = pad.GetNetname()
                 layers = [k for k, lid in enumerate(self.layer_ids) if pad.IsOnLayer(lid)]
@@ -465,7 +470,7 @@ class Router:
         self.soft_cost = np.ones((self.grid.nx, self.grid.ny), dtype=np.int32)
         for sk in self.cfg["soft_keepouts"]:
             rx = re.compile(sk["refs"])
-            for fp in self.board.GetFootprints():
+            for fp in self.footprints:
                 if not rx.search(fp.GetReference()):
                     continue
                 for side in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
