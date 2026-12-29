@@ -34,10 +34,11 @@ TOOL = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(TOOL, "tests", "gen_schematic")
 GEN = os.path.join(TOOL, "gen_schematic.py")
 BOM_FIELDS = "Reference,Value,Footprint,LCSC,DNP,QUANTITY"
-KPY = r"C:\Program Files\KiCad\10.0\bin\python.exe"     # KiCad's Python, for sync_pcb.py
 
 sys.path.insert(0, TOOL)
-from gen_schematic import kicad_cli  # noqa: E402
+from kicad_env import kicad_cli, kicad_python  # noqa: E402
+
+KPY = kicad_python()     # sync_pcb.py needs pcbnew
 
 
 def run(cmd):

@@ -24,22 +24,18 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import project  # noqa: E402
+from kicad_env import kicad_cli  # noqa: E402
 PASSIVE_PREFIXES = {"R", "RN", "C", "L", "FB", "D", "LED", "J", "CN", "USB", "P", "H", "SW", "KEY",
                     "TP", "F", "Y", "X", "ANT", "BT", "BZ", "JP"}
 PIN_TYPES = {"input", "output", "bidirectional", "tri_state", "passive", "free", "unspecified",
              "power_in", "power_out", "open_collector", "open_emitter", "no_connect"}
 PIN_RE = re.compile(r'\(pin (\w+) (\w+)(.*?\(name "([^"]*)".*?\(number "([^"]*)")', re.S)
-
-
-def kicad_cli():
-    return shutil.which("kicad-cli") or r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 
 
 def fix(lib_dir, quiet=False):

@@ -33,7 +33,6 @@ import argparse
 import csv
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -42,19 +41,10 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import fix_models      # noqa: E402
 import fix_pin_types   # noqa: E402
 import project         # noqa: E402
+from kicad_env import kicad_cli  # noqa: E402
 
 MODEL_PREFIX_DEFAULT = "${KIPRJMOD}/../../lib/"
 CSV_FIELDS = ["LCSC", "Symbol", "Footprint", "MPN", "Manufacturer", "Description", "Datasheet"]
-
-
-def kicad_cli():
-    found = shutil.which("kicad-cli")
-    if found:
-        return found
-    default = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
-    if os.path.exists(default):
-        return default
-    sys.exit("error: kicad-cli not found")
 
 
 def import_part(lcsc, lib_base, overwrite):

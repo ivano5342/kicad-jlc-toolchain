@@ -36,10 +36,10 @@ import apply_jlc_rules  # noqa: E402
 import project  # noqa: E402
 from drc_variants import variant_names  # noqa: E402
 from gen_schematic import netlist_variants  # noqa: E402
+from kicad_env import STOCK_FOOTPRINTS, kicad_cli  # noqa: E402
 from sexpr import child, children, parse, val  # noqa: E402
 
 ORIGIN = (100.0, 100.0)   # board top-left corner on the page, mm
-STOCK_FOOTPRINTS = r"C:\Program Files\KiCad\10.0\share\kicad\footprints"
 MM = pcbnew.FromMM
 
 
@@ -76,7 +76,7 @@ def footprint_libs(project_dir):
 
 def read_netlist(sch, net_path):
     os.makedirs(os.path.dirname(net_path), exist_ok=True)
-    res = subprocess.run([apply_jlc_rules.kicad_cli(), "sch", "export", "netlist", "--format", "kicadsexpr",
+    res = subprocess.run([kicad_cli(), "sch", "export", "netlist", "--format", "kicadsexpr",
                           "-o", net_path, sch], capture_output=True, text=True)
     if res.returncode != 0:
         sys.exit(f"error: netlist export failed:\n{res.stdout}{res.stderr}")

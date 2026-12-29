@@ -30,7 +30,7 @@ from collections import Counter
 import pcbnew
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import apply_jlc_rules  # noqa: E402
+from kicad_env import kicad_cli  # noqa: E402
 from sexpr import block_end  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -68,7 +68,7 @@ def run_variant(pcb, variant, out_json):
             if os.path.exists(os.path.join(project_dir, name + ext)):
                 shutil.copyfile(os.path.join(project_dir, name + ext), tmp + ext)
         pcbnew.SaveBoard(tmp + ".kicad_pcb", board)
-        res = subprocess.run([apply_jlc_rules.kicad_cli(), "pcb", "drc", "--format", "json", "--severity-all",
+        res = subprocess.run([kicad_cli(), "pcb", "drc", "--format", "json", "--severity-all",
                               "--units", "mm", "-o", out_json, tmp + ".kicad_pcb"], capture_output=True, text=True)
         if not os.path.exists(out_json):
             sys.exit(f"error: DRC did not run for variant {variant}:\n{res.stdout}{res.stderr}")

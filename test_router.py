@@ -41,14 +41,15 @@ import sys
 TOOL = os.path.dirname(os.path.abspath(__file__))
 TESTS = os.path.join(TOOL, "tests", "router")
 BUILD = os.path.join(TESTS, "build")
-KPY = r"C:\Program Files\KiCad\10.0\bin\python.exe"
 ROUTE = os.path.join(TOOL, "route.py")
 FIXTURES = ["smoketest", "crossing", "outline", "channel", "module", "rules", "finepitch", "pour2l"]
 IGNORED = {"lib_footprint_issues", "lib_footprint_mismatch"}
 MUST_RIP = {"channel"}
 
 sys.path.insert(0, TOOL)
-from gen_schematic import kicad_cli  # noqa: E402
+from kicad_env import kicad_cli, kicad_python  # noqa: E402
+
+KPY = kicad_python()     # route.py needs pcbnew
 
 
 def run(cmd):
