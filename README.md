@@ -83,8 +83,7 @@ To start from another project's parts, copy its `lib/` and run
 
 A per-board `build.sh` that runs steps 2 to 5 from nothing is worth having: since the
 output is byte-identical run to run, any diff in the board file after a rebuild is a real
-change. That holds on one platform: a board routed on Windows came out of `route.py` on Linux
-with one via 0.2 mm away, so do not commit a rebuild from the other platform by accident.
+change.
 
 ## Rules
 
