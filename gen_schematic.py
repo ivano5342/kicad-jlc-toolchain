@@ -76,15 +76,14 @@ import json
 import os
 import re
 import runpy
-import shutil
 import subprocess
 import sys
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kicad_env import STOCK_SYMBOLS, kicad_cli  # noqa: E402
 from sexpr import block_end, child, children, parse, val  # noqa: E402
 
-STOCK_SYMBOLS = r"C:\Program Files\KiCad\10.0\share\kicad\symbols"
 NS = uuid.UUID("6f1d3c52-8a57-4b53-9c57-a1e5c0de0001")
 G = 2.54
 SHAPES = {"input", "output", "bidirectional", "tri_state", "passive"}
@@ -94,10 +93,6 @@ STUB = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}
 LABEL_ANGLE = {(1, 0): (0, "left"), (-1, 0): (180, "right"), (0, -1): (90, "left"), (0, 1): (270, "right")}
 ROT = {"down": {(0, 1): 0, (1, 0): 90, (0, -1): 180, (-1, 0): 270},
        "up": {(0, -1): 0, (-1, 0): 90, (0, 1): 180, (1, 0): 270}}
-
-
-def kicad_cli():
-    return shutil.which("kicad-cli") or r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 
 
 def n(v):

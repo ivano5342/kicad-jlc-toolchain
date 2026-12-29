@@ -1236,6 +1236,7 @@ def main():
     if rep["failed"]:
         print("  FAILED:", ", ".join(rep["failed"]))
     if args.report:
+        os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
         with open(args.report, "w", encoding="utf-8") as f:
             json.dump(rep, f, indent=1)
     if not ok:

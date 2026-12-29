@@ -50,8 +50,8 @@ import pcbnew
 TOOL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, TOOL)
 import apply_jlc_rules  # noqa: E402
+from kicad_env import STOCK_FOOTPRINTS  # noqa: E402
 
-STOCK = r"C:\Program Files\KiCad\10.0\share\kicad\footprints"
 MM = pcbnew.FromMM
 
 
@@ -102,7 +102,7 @@ class Fixture:
         self.board.Add(s)
 
     def part(self, ref, lib, name, x, y, rot=0, nets=None):
-        fp = pcbnew.FootprintLoad(os.path.join(STOCK, lib + ".pretty"), name)
+        fp = pcbnew.FootprintLoad(os.path.join(STOCK_FOOTPRINTS, lib + ".pretty"), name)
         if fp is None:
             sys.exit(f"error: footprint {lib}:{name} not found")
         # The first load from a library parses every footprint in its folder, each

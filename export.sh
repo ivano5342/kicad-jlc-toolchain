@@ -46,7 +46,7 @@ if [ "$VARIANT" = "all" ]; then
   if [ ${#LIST[@]} -eq 0 ]; then LIST=(""); fi
   for v in "${LIST[@]}"; do
     t="$NAME${v:+-$v}"
-    "$0" ${OUT:+-o "$OUT/$t"} "$BOARD" $v
+    bash "$0" ${OUT:+-o "$OUT/$t"} "$BOARD" $v
   done
   exit 0
 fi

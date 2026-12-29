@@ -25,9 +25,11 @@ Two parts, because the SWIG bindings cannot do both:
 """
 import os
 import re
-import shutil
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kicad_env import kicad_cli  # noqa: E402
 
 MM = None  # set on first use, so write_stackup() also works without pcbnew
 
@@ -134,17 +136,6 @@ def stackup_block(layers=4):
         '\t\t\t(dielectric_constraints yes)\n'
         '\t\t)\n'
     )
-
-
-def kicad_cli():
-    found = shutil.which("kicad-cli")
-    if found:
-        return found
-    for cand in (os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe"),
-                 r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"):
-        if os.path.exists(cand):
-            return cand
-    sys.exit("error: kicad-cli not found")
 
 
 def copper_layers(text):

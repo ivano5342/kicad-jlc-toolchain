@@ -37,7 +37,6 @@ import json
 import math
 import os
 import re
-import shutil
 import subprocess
 import sys
 import uuid
@@ -45,16 +44,13 @@ import uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sexpr import block_end, child, children, parse  # noqa: E402
 import project  # noqa: E402
+from kicad_env import kicad_cli, kicad_python  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CENTRE_TOL = 0.6       # mm, model centre vs footprint centre
 SEAT_TOL = 0.15        # mm, model underside vs board surface
 LEG_DEPTH = 4.0        # mm, how far through-hole legs may go below the surface
 NUM = r"-?\d+\.?\d*(?:[eE][-+]?\d+)?"
-
-
-def kicad_cli():
-    return shutil.which("kicad-cli") or r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 
 
 class Lib:
@@ -276,7 +272,7 @@ def process(lib, name):
 def rebuild_courtyards(lib, names):
     if not names:
         return
-    py = os.path.join(os.path.dirname(kicad_cli()), "python.exe")
+    py = kicad_python()
     if not os.path.exists(py):
         print("warning: KiCad's Python not found; courtyards not rebuilt for", ", ".join(names))
         return

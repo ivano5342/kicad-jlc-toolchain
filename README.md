@@ -6,9 +6,9 @@ ERC/DRC (including per-variant DRC), DFM facts, Gerbers/BOM/CPL/STEP export, LCS
 import and JLC stock checks. Every step is a script, so a board can be rebuilt from source
 and checked, and the same input gives a byte-identical board.
 
-Built and tested on Windows with KiCad 10.0.7 and Git Bash, for JLCPCB 2- and 4-layer
-boards. Other platforms will need path changes (the scripts look for KiCad in
-`C:\Program Files\KiCad\10.0` when `kicad-cli` is not on PATH).
+Built on Windows with KiCad 10.0.7 and Git Bash, and also runs on Linux (tested on Ubuntu
+24.04 with KiCad 10.0.9), for JLCPCB 2- and 4-layer boards. `kicad_env.py` and `_common.sh`
+hold every platform path.
 
 ## Use it in a project
 
@@ -45,11 +45,22 @@ To start from another project's parts, copy its `lib/` and run
 
 ## Setup
 
-- **KiCad 10** (`kicad-cli` on PATH, or at `C:\Program Files\KiCad\10.0\bin`). Its bundled
-  Python (`C:\Program Files\KiCad\10.0\bin\python.exe`, "KiCad's Python" below) provides
-  `pcbnew`, numpy and PIL for the board scripts. Close the board in KiCad before running them.
+- **KiCad 10**, with a Python that provides `pcbnew`, numpy and PIL for the board scripts
+  ("KiCad's Python" below). Close the board in KiCad before running them.
+  - Windows: the installer. `kicad-cli` on PATH, or at `C:\Program Files\KiCad\10.0\bin`;
+    KiCad's Python is the bundled `python.exe` in the same folder.
+  - Ubuntu: the distribution's own package is too old, so use the KiCad PPA. KiCad's Python is
+    the system one, `/usr/bin/python3`, which is why numpy and PIL come from apt:
+
+    ```sh
+    sudo add-apt-repository ppa:kicad/kicad-10.0-releases
+    sudo apt install kicad kicad-symbols kicad-footprints python3-numpy python3-pil python3-venv
+    ```
+  - Start KiCad once and finish the first-run wizard with the default libraries. Until then
+    ERC warns `lib_symbol_issues` on every power symbol, and the IPC API does not answer.
 - **Python venv** at the project root, `.venv`: `pip install -r scripts/requirements.txt`
-  (easyeda2kicad, build123d, kicad-python, numpy, requests). Needed only by `add_part`,
+  (easyeda2kicad, build123d, kicad-python, numpy, requests); on Ubuntu, create it with
+  `python3 -m venv .venv`. Needed only by `add_part`,
   `fix_models`, `check_stock` and `get_datasheet`; the schematic → board → fab pipeline runs
   on KiCad's Python plus any Python 3.
 - **Git Bash** for the `.sh` scripts on Windows.
@@ -72,7 +83,8 @@ To start from another project's parts, copy its `lib/` and run
 
 A per-board `build.sh` that runs steps 2 to 5 from nothing is worth having: since the
 output is byte-identical run to run, any diff in the board file after a rebuild is a real
-change.
+change. That holds on one platform: a board routed on Windows came out of `route.py` on Linux
+with one via 0.2 mm away, so do not commit a rebuild from the other platform by accident.
 
 ## Rules
 
@@ -125,10 +137,19 @@ Sources: jlcpcb.com capabilities and impedance pages, checked 2026-11-10 (multil
 
 ## Scripts
 
-Shell scripts run under Git Bash. "KiCad's Python" means the bundled interpreter, with the
-board closed; "venv" means `.venv/Scripts/python.exe`; plain `python` means any Python 3.
+Shell scripts run under bash (Git Bash on Windows). The usage lines in the docstrings show the
+Windows paths. In every description, with the board closed:
+
+| Name | Windows | Linux |
+|---|---|---|
+| "KiCad's Python" | `C:\Program Files\KiCad\10.0\bin\python.exe` | `/usr/bin/python3` |
+| "venv" | `.venv/Scripts/python.exe` | `.venv/bin/python` |
+| plain `python` (any Python 3) | `python` | `python3` |
 
 **Project and library**
+- `kicad_env.py` (any Python): where `kicad-cli`, KiCad's Python and the stock libraries are on
+  this platform; run it to print them. `_common.sh` is its counterpart for the shell scripts and
+  gives a project's own scripts `$KICAD_CLI`, `$PY` (venv) and `$KPY` (KiCad's Python).
 - `project.py` (any Python): reads `hwproject.json`: `lib_name`, `lib_descr`, `layers`.
   Without `lib_name` it uses the single `lib/*.kicad_sym`. `python scripts/project.py` prints
   the resolved settings.
